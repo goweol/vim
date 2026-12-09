@@ -797,6 +797,11 @@ gui_mch_open(void)
 
     g_signal_connect(G_OBJECT(gui.mainwin), "destroy",
 		     G_CALLBACK(mainwin_destroy_cb), NULL);
+
+#ifdef FEAT_HANGULIN
+    hangul_keyboard_set();
+#endif
+
     // Resize is handled by GtkForm's size_allocate callback.
 
     set_form_size((int)pixel_width - get_menu_tool_width(),
@@ -1656,6 +1661,14 @@ key_press_event(GtkEventControllerKey *controller UNUSED,
 		GTK_EVENT_CONTROLLER(controller));
 	if (event != NULL && gtk_im_context_filter_keypress(xic, event))
 	    return TRUE;
+    }
+#endif
+
+#ifdef FEAT_HANGULIN
+    if (key_sym == GDK_KEY_space && (state & GDK_SHIFT_MASK))
+    {
+	hangul_input_state_toggle();
+	return TRUE;
     }
 #endif
 
